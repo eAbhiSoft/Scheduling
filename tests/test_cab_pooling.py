@@ -15,11 +15,13 @@ from src.cab_pooling import (
     Location,
     Rider,
     build_distance_matrix,
+    compare_fleet,
     evaluate_pool_route,
     generate_demo_riders,
     haversine_km,
     main,
     optimize_pools,
+    render_html_report,
     select_cab_type,
 )
 
@@ -184,6 +186,25 @@ class TestCLI:
         payload = json.loads(capsys.readouterr().out)
         assert payload["total_riders"] == 2
         assert payload["total_cabs"] == 1
+
+    def test_compare_fleet_returns_all_cab_sizes(self) -> None:
+        results = compare_fleet(generate_demo_riders(), office=DEFAULT_OFFICE)
+        assert [cab.name for cab, _ in results] == ["INDICA", "SUMO", "TRAVELLER"]
+        assert all(s.total_riders == 24 for _, s in results)
+
+    def test_cli_compare_fleet_and_html_report(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert main(["--demo", "--compare-fleet"]) == 0
+        table_out = capsys.readouterr().out
+        assert "Fleet Capacity Comparison" in table_out
+        assert "INDICA" in table_out and "SUMO" in table_out and "TRAVELLER" in table_out
+
+        out_html = tmp_path / "report.html"
+        assert main(["--demo", "--html-report", str(out_html)]) == 0
+        html_text = out_html.read_text(encoding="utf-8")
+        assert "<svg" in html_text and "OFFICE HUB" in html_text
+        assert "Cab-Pooling Route Optimization Report" in html_text
 
 
 class TestGoogleDistanceEnvKey:
