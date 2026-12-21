@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>eAbhiSoft Scheduling — Cab-Pooling Route Report</title>
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #e2e8f0; padding: 28px; }
+  .wrap { max-width: 1020px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  .sub { color: #94a3b8; font-size: 0.92rem; margin-bottom: 22px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #11192c; border: 1px solid #1e293b; border-radius: 14px; padding: 14px 16px; }
+  .kpi .v { font-size: 1.4rem; font-weight: 800; color: #f8fafc; }
+  .kpi .l { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+  .card { background: #11192c; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 20px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid #1e293b; text-align: left; }
+  th { color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; color: #cbd5e1; }
+  .foot { color: #64748b; font-size: 0.78rem; text-align: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cab-Pooling Route Optimization Report</h1>
+  <div class="sub">eAbhiSoft Scheduling (Ajir Technologies contract lineage) · Road factor: 1.30x · Office: (12.8493, 77.6781)</div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">6 / 24</div><div class="l">Cabs vs. Solo Trips</div></div>
+    <div class="kpi"><div class="v">66.5%</div><div class="l">Distance Saved (200.2 km)</div></div>
+    <div class="kpi"><div class="v">₹3,004</div><div class="l">Est. Fleet Cost Saved</div></div>
+    <div class="kpi"><div class="v">100.0%</div><div class="l">Average Seat Occupancy</div></div>
+    <div class="kpi"><div class="v">1.44x</div><div class="l">Worst Rider Detour</div></div>
+  </div>
+  <div class="card"><svg viewBox="0 0 820 440" width="100%" role="img" aria-label="Cab-pooling corridor route map"><line x1="44" y1="114.4" x2="776" y2="114.4" stroke="#1e293b" stroke-width="1"/><line x1="190.4" y1="44" x2="190.4" y2="396" stroke="#1e293b" stroke-width="1"/><line x1="44" y1="184.8" x2="776" y2="184.8" stroke="#1e293b" stroke-width="1"/><line x1="336.8" y1="44" x2="336.8" y2="396" stroke="#1e293b" stroke-width="1"/><line x1="44" y1="255.2" x2="776" y2="255.2" stroke="#1e293b" stroke-width="1"/><line x1="483.2" y1="44" x2="483.2" y2="396" stroke="#1e293b" stroke-width="1"/><line x1="44" y1="325.6" x2="776" y2="325.6" stroke="#1e293b" stroke-width="1"/><line x1="629.6" y1="44" x2="629.6" y2="396" stroke="#1e293b" stroke-width="1"/><polyline points="776.0,67.5 650.8,126.4 566.7,207.6 512.5,273.6 459.7,396.0" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-opacity="0.88"/><circle cx="776.0" cy="67.5" r="6" fill="#6366f1" stroke="#0b1120" stroke-width="2"><title>P1.1 EMP-021 (Whitefield ITPL)</title></circle><circle cx="650.8" cy="126.4" r="6" fill="#6366f1" stroke="#0b1120" stroke-width="2"><title>P1.2 EMP-022 (Varthur Kodi)</title></circle><circle cx="566.7" cy="207.6" r="6" fill="#6366f1" stroke="#0b1120" stroke-width="2"><title>P1.3 EMP-023 (Sarjapur Carmelaram)</title></circle><circle cx="512.5" cy="273.6" r="6" fill="#6366f1" stroke="#0b1120" stroke-width="2"><title>P1.4 EMP-024 (Hosa Road)</title></circle><polyline points="295.2,44.0 323.4,96.4 380.3,158.5 421.7,214.7 459.7,396.0" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-opacity="0.88"/><circle cx="295.2" cy="44.0" r="6" fill="#06b6d4" stroke="#0b1120" stroke-width="2"><title>P2.1 EMP-017 (Indiranagar 100ft Rd)</title></circle><circle cx="323.4" cy="96.4" r="6" fill="#06b6d4" stroke="#0b1120" stroke-width="2"><title>P2.2 EMP-018 (Domlur)</title></circle><circle cx="380.3" cy="158.5" r="6" fill="#06b6d4" stroke="#0b1120" stroke-width="2"><title>P2.3 EMP-019 (Bellandur Gate)</title></circle><circle cx="421.7" cy="214.7" r="6" fill="#06b6d4" stroke="#0b1120" stroke-width="2"><title>P2.4 EMP-020 (Haralur Rd)</title></circle><polyline points="44.0,173.8 85.0,204.6 159.9,212.5 120.7,243.6 459.7,396.0" fill="none" stroke="#10b981" stroke-width="2.5" stroke-opacity="0.88"/><circle cx="44.0" cy="173.8" r="6" fill="#10b981" stroke="#0b1120" stroke-width="2"><title>P3.1 EMP-013 (Jayanagar 4th Block)</title></circle><circle cx="85.0" cy="204.6" r="6" fill="#10b981" stroke="#0b1120" stroke-width="2"><title>P3.2 EMP-014 (JP Nagar 2nd Phase)</title></circle><circle cx="159.9" cy="212.5" r="6" fill="#10b981" stroke="#0b1120" stroke-width="2"><title>P3.3 EMP-009 (BTM 2nd Stage)</title></circle><circle cx="120.7" cy="243.6" r="6" fill="#10b981" stroke="#0b1120" stroke-width="2"><title>P3.4 EMP-015 (Bannerghatta Bilekahalli)</title></circle><polyline points="223.4,161.8 234.8,181.7 258.2,198.3 283.7,218.3 459.7,396.0" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-opacity="0.88"/><circle cx="223.4" cy="161.8" r="6" fill="#f59e0b" stroke="#0b1120" stroke-width="2"><title>P4.1 EMP-001 (Koramangala 4th Block)</title></circle><circle cx="234.8" cy="181.7" r="6" fill="#f59e0b" stroke="#0b1120" stroke-width="2"><title>P4.2 EMP-002 (Koramangala 1st Block)</title></circle><circle cx="258.2" cy="198.3" r="6" fill="#f59e0b" stroke="#0b1120" stroke-width="2"><title>P4.3 EMP-003 (Koramangala Jakkasandra)</title></circle><circle cx="283.7" cy="218.3" r="6" fill="#f59e0b" stroke="#0b1120" stroke-width="2"><title>P4.4 EMP-004 (HSR Sector 2 North)</title></circle><polyline points="170.5,287.5 187.7,227.8 220.3,248.3 256.0,274.7 459.7,396.0" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-opacity="0.88"/><circle cx="170.5" cy="287.5" r="6" fill="#ec4899" stroke="#0b1120" stroke-width="2"><title>P5.1 EMP-016 (Begur Main Rd)</title></circle><circle cx="187.7" cy="227.8" r="6" fill="#ec4899" stroke="#0b1120" stroke-width="2"><title>P5.2 EMP-010 (BTM 1st Stage)</title></circle><circle cx="220.3" cy="248.3" r="6" fill="#ec4899" stroke="#0b1120" stroke-width="2"><title>P5.3 EMP-011 (Silk Board South)</title></circle><circle cx="256.0" cy="274.7" r="6" fill="#ec4899" stroke="#0b1120" stroke-width="2"><title>P5.4 EMP-012 (Bommanahalli)</title></circle><polyline points="311.9,224.8 325.2,235.7 341.0,254.5 365.7,288.9 459.7,396.0" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-opacity="0.88"/><circle cx="311.9" cy="224.8" r="6" fill="#8b5cf6" stroke="#0b1120" stroke-width="2"><title>P6.1 EMP-005 (HSR Sector 1)</title></circle><circle cx="325.2" cy="235.7" r="6" fill="#8b5cf6" stroke="#0b1120" stroke-width="2"><title>P6.2 EMP-006 (HSR Sector 3)</title></circle><circle cx="341.0" cy="254.5" r="6" fill="#8b5cf6" stroke="#0b1120" stroke-width="2"><title>P6.3 EMP-007 (Kudlu Gate North)</title></circle><circle cx="365.7" cy="288.9" r="6" fill="#8b5cf6" stroke="#0b1120" stroke-width="2"><title>P6.4 EMP-008 (Kudlu Gate)</title></circle><circle cx="459.7" cy="396.0" r="9" fill="#f8fafc" stroke="#6366f1" stroke-width="3"><title>Office Hub (12.8493, 77.6781)</title></circle><text x="471.7" y="400.0" fill="#f8fafc" font-size="12" font-family="ui-monospace,monospace" font-weight="700">OFFICE HUB</text></svg></div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Pool</th><th>Vehicle</th><th>Pooled</th><th>Solo</th><th>Saved</th><th>Max Detour</th><th>Pickup Sequence</th></tr></thead>
+      <tbody><tr><td><span class='dot' style='background:#6366f1'></span>#01</td><td>INDICA (4/4)</td><td>20.76 km</td><td>52.94 km</td><td>32.18 km</td><td>1.03x</td><td class='mono'>EMP-021 → EMP-022 → EMP-023 → EMP-024 → OFFICE</td></tr><tr><td><span class='dot' style='background:#06b6d4'></span>#02</td><td>INDICA (4/4)</td><td>19.63 km</td><td>58.38 km</td><td>38.76 km</td><td>1.01x</td><td class='mono'>EMP-017 → EMP-018 → EMP-019 → EMP-020 → OFFICE</td></tr><tr><td><span class='dot' style='background:#10b981'></span>#03</td><td>INDICA (4/4)</td><td>20.12 km</td><td>60.63 km</td><td>40.52 km</td><td>1.15x</td><td class='mono'>EMP-013 → EMP-014 → EMP-009 → EMP-015 → OFFICE</td></tr><tr><td><span class='dot' style='background:#f59e0b'></span>#04</td><td>INDICA (4/4)</td><td>14.58 km</td><td>51.25 km</td><td>36.67 km</td><td>1.00x</td><td class='mono'>EMP-001 → EMP-002 → EMP-003 → EMP-004 → OFFICE</td></tr><tr><td><span class='dot' style='background:#ec4899'></span>#05</td><td>INDICA (4/4)</td><td>15.68 km</td><td>43.45 km</td><td>27.77 km</td><td>1.44x</td><td class='mono'>EMP-016 → EMP-010 → EMP-011 → EMP-012 → OFFICE</td></tr><tr><td><span class='dot' style='background:#8b5cf6'></span>#06</td><td>INDICA (4/4)</td><td>10.24 km</td><td>34.58 km</td><td>24.34 km</td><td>1.00x</td><td class='mono'>EMP-005 → EMP-006 → EMP-007 → EMP-008 → OFFICE</td></tr></tbody>
+    </table>
+  </div>
+  <div class="foot">Generated by <code>python3 -m src.cab_pooling --html-report</code> · eAbhiSoft (EASL-1.0)</div>
+</div>
+</body>
+</html>

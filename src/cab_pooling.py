@@ -1,3 +1,8 @@
+# Copyright (c) 2018-2026 eAbhiSoft — Abhinav Jha (aBITnav)
+# Licensed under the eAbhiSoft Public License v1.0 (EASL-1.0)
+# SPDX-License-Identifier: LicenseRef-EASL-1.0
+# https://eabhisoft.github.io/eAbhiSoft/license.html
+
 """Haversine distance matrix and greedy corridor cab-pooling optimizer.
 
 This module provides a self-contained, testable implementation of the employee
@@ -19,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import asdict, dataclass
+import html
 import json
 import math
 from pathlib import Path
@@ -575,6 +581,171 @@ def format_report(summary: PoolingSummary, road_factor: float) -> str:
     return "\n".join(lines)
 
 
+def compare_fleet(
+    riders: Sequence[Rider],
+    office: Location = DEFAULT_OFFICE,
+    max_detour_ratio: float = 1.5,
+    max_pickup_radius_km: Optional[float] = None,
+    road_factor: float = 1.3,
+    fleet: Sequence[CabType] = DEFAULT_FLEET,
+) -> List[Tuple[CabType, PoolingSummary]]:
+    """Run pooling optimization once per cab capacity in ``fleet`` for comparison."""
+    return [
+        (
+            cab,
+            optimize_pools(
+                riders=riders,
+                office=office,
+                max_capacity=cab.capacity,
+                max_detour_ratio=max_detour_ratio,
+                max_pickup_radius_km=max_pickup_radius_km,
+                road_factor=road_factor,
+                fleet=fleet,
+            ),
+        )
+        for cab in sorted(fleet, key=lambda c: c.capacity)
+    ]
+
+
+def format_fleet_comparison(
+    comparisons: Sequence[Tuple[CabType, PoolingSummary]], road_factor: float
+) -> str:
+    """Format a side-by-side table comparing pooling outcomes across cab sizes."""
+    lines = [
+        "=" * 78,
+        f"Fleet Capacity Comparison (Road Factor: {road_factor:.2f}x)",
+        "=" * 78,
+        f"{'Cab Type':<12} {'Cap':>4} {'Cabs':>5} {'Pooled km':>11} {'Saved %':>9} {'Cost (INR)':>12} {'Occ %':>8} {'Max Det':>8}",
+        "-" * 78,
+    ]
+    for cab, s in comparisons:
+        lines.append(
+            f"{cab.name:<12} {cab.capacity:>4d} {s.total_cabs:>5d} "
+            f"{s.pooled_total_distance_km:>11.2f} {s.distance_savings_pct:>8.1f}% "
+            f"{s.pooled_total_cost:>12.2f} {s.average_occupancy * 100.0:>7.1f}% "
+            f"{s.max_detour_ratio:>7.2f}x"
+        )
+    lines.append("=" * 78)
+    return "\n".join(lines)
+
+
+def render_html_report(summary: PoolingSummary, road_factor: float = 1.3) -> str:
+    """Render a self-contained dark-mode HTML route map & cost dashboard."""
+    palette = [
+        "#6366f1", "#06b6d4", "#10b981", "#f59e0b", "#ec4899",
+        "#8b5cf6", "#14b8a6", "#f97316", "#38bdf8", "#84cc16",
+    ]
+    all_pts = [(r.lat, r.lon) for p in summary.pools for r in p.riders] + [
+        (summary.office.lat, summary.office.lon)
+    ]
+    min_lat = min(pt[0] for pt in all_pts)
+    max_lat = max(pt[0] for pt in all_pts)
+    min_lon = min(pt[1] for pt in all_pts)
+    max_lon = max(pt[1] for pt in all_pts)
+    lat_span = max(max_lat - min_lat, 0.01)
+    lon_span = max(max_lon - min_lon, 0.01)
+
+    w, h, pad = 820, 440, 44
+
+    def proj(lat: float, lon: float) -> Tuple[float, float]:
+        x = pad + ((lon - min_lon) / lon_span) * (w - 2 * pad)
+        y = h - pad - ((lat - min_lat) / lat_span) * (h - 2 * pad)
+        return x, y
+
+    svg_parts: List[str] = [
+        f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Cab-pooling corridor route map">'
+    ]
+    for i in range(1, 5):
+        gy = pad + i * (h - 2 * pad) / 5
+        gx = pad + i * (w - 2 * pad) / 5
+        svg_parts.append(f'<line x1="{pad}" y1="{gy:.1f}" x2="{w-pad}" y2="{gy:.1f}" stroke="#1e293b" stroke-width="1"/>')
+        svg_parts.append(f'<line x1="{gx:.1f}" y1="{pad}" x2="{gx:.1f}" y2="{h-pad}" stroke="#1e293b" stroke-width="1"/>')
+
+    ox, oy = proj(summary.office.lat, summary.office.lon)
+    for pool in summary.pools:
+        color = palette[(pool.pool_id - 1) % len(palette)]
+        coords = [proj(r.lat, r.lon) for r in pool.riders] + [(ox, oy)]
+        pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y in coords)
+        svg_parts.append(
+            f'<polyline points="{pts_str}" fill="none" stroke="{color}" stroke-width="2.5" stroke-opacity="0.88"/>'
+        )
+        for step, (r, (px, py)) in enumerate(zip(pool.riders, coords[:-1]), start=1):
+            label = html.escape(f"P{pool.pool_id}.{step} {r.rider_id} ({r.name or 'Rider'})")
+            svg_parts.append(
+                f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6" fill="{color}" stroke="#0b1120" stroke-width="2">'
+                f"<title>{label}</title></circle>"
+            )
+
+    svg_parts.append(
+        f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="9" fill="#f8fafc" stroke="#6366f1" stroke-width="3">'
+        f"<title>Office Hub ({summary.office.lat:.4f}, {summary.office.lon:.4f})</title></circle>"
+    )
+    svg_parts.append(
+        f'<text x="{ox+12:.1f}" y="{oy+4:.1f}" fill="#f8fafc" font-size="12" font-family="ui-monospace,monospace" font-weight="700">OFFICE HUB</text>'
+    )
+    svg_parts.append("</svg>")
+
+    rows_html = []
+    for p in summary.pools:
+        color = palette[(p.pool_id - 1) % len(palette)]
+        seq = " → ".join(html.escape(r.rider_id) for r in p.riders) + " → OFFICE"
+        rows_html.append(
+            f"<tr><td><span class='dot' style='background:{color}'></span>#{p.pool_id:02d}</td>"
+            f"<td>{html.escape(p.cab_type.name)} ({len(p.riders)}/{p.cab_type.capacity})</td>"
+            f"<td>{p.pooled_distance_km:.2f} km</td><td>{p.solo_distance_km:.2f} km</td>"
+            f"<td>{p.distance_saved_km:.2f} km</td><td>{p.max_detour_ratio:.2f}x</td>"
+            f"<td class='mono'>{seq}</td></tr>"
+        )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>eAbhiSoft Scheduling — Cab-Pooling Route Report</title>
+<style>
+  body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b1120; color: #e2e8f0; padding: 28px; }}
+  .wrap {{ max-width: 1020px; margin: 0 auto; }}
+  h1 {{ font-size: 1.6rem; margin: 0 0 6px; }}
+  .sub {{ color: #94a3b8; font-size: 0.92rem; margin-bottom: 22px; }}
+  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }}
+  .kpi {{ background: #11192c; border: 1px solid #1e293b; border-radius: 14px; padding: 14px 16px; }}
+  .kpi .v {{ font-size: 1.4rem; font-weight: 800; color: #f8fafc; }}
+  .kpi .l {{ font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }}
+  .card {{ background: #11192c; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 20px; overflow-x: auto; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 0.85rem; }}
+  th, td {{ padding: 10px 8px; border-bottom: 1px solid #1e293b; text-align: left; }}
+  th {{ color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }}
+  .dot {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }}
+  .mono {{ font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; color: #cbd5e1; }}
+  .foot {{ color: #64748b; font-size: 0.78rem; text-align: center; margin-top: 12px; }}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cab-Pooling Route Optimization Report</h1>
+  <div class="sub">eAbhiSoft Scheduling (Ajir Technologies contract lineage) · Road factor: {road_factor:.2f}x · Office: ({summary.office.lat:.4f}, {summary.office.lon:.4f})</div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">{summary.total_cabs} / {summary.total_riders}</div><div class="l">Cabs vs. Solo Trips</div></div>
+    <div class="kpi"><div class="v">{summary.distance_savings_pct:.1f}%</div><div class="l">Distance Saved ({summary.distance_saved_km:.1f} km)</div></div>
+    <div class="kpi"><div class="v">₹{summary.cost_saved:,.0f}</div><div class="l">Est. Fleet Cost Saved</div></div>
+    <div class="kpi"><div class="v">{summary.average_occupancy * 100:.1f}%</div><div class="l">Average Seat Occupancy</div></div>
+    <div class="kpi"><div class="v">{summary.max_detour_ratio:.2f}x</div><div class="l">Worst Rider Detour</div></div>
+  </div>
+  <div class="card">{"".join(svg_parts)}</div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Pool</th><th>Vehicle</th><th>Pooled</th><th>Solo</th><th>Saved</th><th>Max Detour</th><th>Pickup Sequence</th></tr></thead>
+      <tbody>{"".join(rows_html)}</tbody>
+    </table>
+  </div>
+  <div class="foot">Generated by <code>python3 -m src.cab_pooling --html-report</code> · eAbhiSoft (EASL-1.0)</div>
+</div>
+</body>
+</html>
+"""
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m src.cab_pooling",
@@ -632,6 +803,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Emit results as formatted JSON instead of a text table.",
     )
+    parser.add_argument(
+        "--compare-fleet",
+        action="store_true",
+        help="Compare pooling efficiency across INDICA (4), SUMO (6), and TRAVELLER (12).",
+    )
+    parser.add_argument(
+        "--html-report",
+        type=Path,
+        default=None,
+        help="Write a self-contained SVG/HTML route map and cost report to this path.",
+    )
     return parser
 
 
@@ -641,6 +823,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     riders = generate_demo_riders() if args.demo else load_riders_from_json(args.input)
     office = Location(lat=args.office_lat, lon=args.office_lon)
+
+    if args.compare_fleet:
+        comparisons = compare_fleet(
+            riders=riders,
+            office=office,
+            max_detour_ratio=args.max_detour,
+            max_pickup_radius_km=args.max_radius,
+            road_factor=args.road_factor,
+        )
+        if args.json:
+            payload = [
+                {"cab_type": cab.name, "capacity": cab.capacity, **s.to_dict()}
+                for cab, s in comparisons
+            ]
+            print(json.dumps(payload, indent=2))
+        else:
+            print(format_fleet_comparison(comparisons, road_factor=args.road_factor))
+        return 0
+
     summary = optimize_pools(
         riders=riders,
         office=office,
@@ -649,6 +850,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         max_pickup_radius_km=args.max_radius,
         road_factor=args.road_factor,
     )
+
+    if args.html_report is not None:
+        args.html_report.parent.mkdir(parents=True, exist_ok=True)
+        args.html_report.write_text(
+            render_html_report(summary, road_factor=args.road_factor),
+            encoding="utf-8",
+        )
 
     if args.json:
         print(json.dumps(summary.to_dict(), indent=2))
